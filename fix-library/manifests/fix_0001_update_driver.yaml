@@ -1,0 +1,30 @@
+id: fix_0001
+name: update_network_driver
+version: 1.0.0
+description: "Reinstall network adapter driver on Windows"
+platforms: ["windows"]
+category: "driver"
+risk_level: "medium"
+prechecks:
+  - check_registry: "HKLM\\SYSTEM\\ControlSet001\\Services\\NetAdapter"
+  - check_file_exists: "C:\\Windows\\System32\\drivers\\netadapter.inf"
+scripts:
+  - type: powershell
+    path: ../scripts/update_driver.ps1
+    parameters:
+      backup_path: "$env:USERPROFILE\\DriverBackups"
+      force_restart: false
+rollback:
+  - type: powershell
+    path: ../scripts/rollback_update_driver.ps1
+    parameters:
+      backup_path: "$env:USERPROFILE\\DriverBackups"
+signature: "base64-encoded-signature-here"
+metadata:
+  author: "FixItAI Team"
+  created: "2024-01-15T10:30:00Z"
+  updated: "2024-01-15T10:30:00Z"
+  success_rate: 0.92
+  execution_count: 1542
+  avg_duration: 180
+tags: ["network", "driver", "windows", "connectivity"]

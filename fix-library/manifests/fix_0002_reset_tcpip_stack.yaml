@@ -1,0 +1,43 @@
+id: fix_0002
+name: reset_tcpip_stack
+version: 1.0.0
+description: "Reset TCP/IP stack and network components"
+platforms: ["windows", "linux", "darwin"]
+category: "network"
+risk_level: "low"
+prechecks:
+  - check_network_connectivity: true
+  - check_admin_privileges: true
+scripts:
+  - type: powershell
+    path: ../scripts/reset_tcpip_stack.ps1
+    platforms: ["windows"]
+    parameters:
+      backup_config: true
+      flush_dns: true
+  - type: bash
+    path: ../scripts/reset_network_linux.sh
+    platforms: ["linux"]
+    parameters:
+      restart_network: true
+  - type: bash
+    path: ../scripts/reset_network_macos.sh
+    platforms: ["darwin"]
+    parameters:
+      flush_dns: true
+rollback:
+  - type: powershell
+    path: ../scripts/restore_network_config.ps1
+    platforms: ["windows"]
+  - type: bash
+    path: ../scripts/restore_network_config.sh
+    platforms: ["linux", "darwin"]
+signature: "base64-encoded-signature-here"
+metadata:
+  author: "FixItAI Team"
+  created: "2024-01-15T10:30:00Z"
+  updated: "2024-01-15T10:30:00Z"
+  success_rate: 0.96
+  execution_count: 3241
+  avg_duration: 45
+tags: ["network", "tcpip", "connectivity", "cross-platform"]

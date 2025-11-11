@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixItAI Desktop Agent</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 10px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-connected {
+            background-color: #4ade80;
+        }
+        
+        .status-disconnected {
+            background-color: #f87171;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+        
+        .input-group input::placeholder, .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .metric {
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .log-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        
+        .log-info {
+            color: #60a5fa;
+        }
+        
+        .log-success {
+            color: #4ade80;
+        }
+        
+        .log-error {
+            color: #f87171;
+        }
+        
+        .log-warning {
+            color: #fbbf24;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .screenshot-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="assets/icon.png" alt="FixItAI" class="logo">
+            <h1>FixItAI Desktop Agent</h1>
+            <p>
+                <span class="status-indicator status-disconnected" id="connectionStatus"></span>
+                <span id="connectionText">Disconnected</span>
+            </p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>🔍 Issue Diagnosis</h3>
+                <div class="input-group">
+                    <label for="issueDescription">Describe the issue:</label>
+                    <textarea id="issueDescription" rows="3" placeholder="e.g., My computer is running slow, network connection keeps dropping..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="startDiagnosis()">Start AI Diagnosis</button>
+                <div id="diagnosisResult" class="hidden">
+                    <h4>Diagnosis Result:</h4>
+                    <div id="diagnosisContent"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>🔧 Quick Fixes</h3>
+                <div class="input-group">
+                    <label>Select a fix:</label>
+                    <select id="fixSelect" class="input-group input">
+                        <option value="">Choose a fix...</option>
+                        <option value="network-reset">Network Reset</option>
+                        <option value="driver-reinstall">Driver Reinstall</option>
+                        <option value="system-file-check">System File Check</option>
+                        <option value="malware-scan">Malware Scan</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="executeFix()">Execute Fix</button>
+                <div id="fixProgress" class="hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p id="progressText">0%</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>📊 System Information</h3>
+                <div id="systemInfo">
+                    <p>Loading system information...</p>
+                </div>
+                <button class="btn" onclick="refreshSystemInfo()">Refresh</button>
+            </div>
+
+            <div class="card">
+                <h3>🖥️ Screen Capture</h3>
+                <button class="btn btn-primary" onclick="captureScreen()">Capture Screenshot</button>
+                <button class="btn" onclick="togglePeriodicCapture()" id="periodicBtn">Start Periodic Capture</button>
+                <div id="screenshotContainer"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📋 Activity Log</h3>
+            <div class="log-container" id="activityLog">
+                <div class="log-entry log-info">FixItAI Agent started</div>
+            </div>
+            <button class="btn btn-danger" onclick="clearLog()">Clear Log</button>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        
+        let isConnected = false;
+        let isPeriodicCapture = false;
+
+        // Update connection status
+        function updateConnectionStatus(connected) {
+            isConnected = connected;
+            const statusIndicator = document.getElementById('connectionStatus');
+            const connectionText = document.getElementById('connectionText');
+            
+            if (connected) {
+                statusIndicator.className = 'status-indicator status-connected';
+                connectionText.textContent = 'Connected to FixItAI Hub';
+                addLog('Connected to FixItAI Hub', 'success');
+            } else {
+                statusIndicator.className = 'status-indicator status-disconnected';
+                connectionText.textContent = 'Disconnected';
+                addLog('Disconnected from FixItAI Hub', 'error');
+            }
+        }
+
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('activityLog');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Clear log
+        function clearLog() {
+            document.getElementById('activityLog').innerHTML = '';
+            addLog('Log cleared', 'info');
+        }
+
+        // Start diagnosis
+        async function startDiagnosis() {
+            const issueDescription = document.getElementById('issueDescription').value;
+            if (!issueDescription) {
+                addLog('Please describe the issue first', 'warning');
+                return;
+            }
+
+            addLog('Starting AI diagnosis...', 'info');
+            document.getElementById('diagnosisResult').classList.add('hidden');
+
+            try {
+                const result = await ipcRenderer.invoke('start-diagnosis', issueDescription);
+                addLog('Diagnosis completed', 'success');
+                displayDiagnosisResult(result);
+            } catch (error) {
+                addLog(`Diagnosis failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Display diagnosis result
+        function displayDiagnosisResult(result) {
+            const resultDiv = document.getElementById('diagnosisResult');
+            const contentDiv = document.getElementById('diagnosisContent');
+            
+            contentDiv.innerHTML = `
+                <p><strong>Problem:</strong> ${result.problem}</p>
+                <p><strong>Root Cause:</strong> ${result.root_cause}</p>
+                <p><strong>Confidence:</strong> ${Math.round(result.confidence * 100)}%</p>
+                <p><strong>Estimated Time:</strong> ${result.estimated_time}</p>
+                <p><strong>Recommended Fixes:</strong></p>
+                <ul>
+                    ${result.recommended_fixes.map(fix => `<li>${fix}</li>`).join('')}
+                </ul>
+            `;
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        // Execute fix
+        async function executeFix() {
+            const fixId = document.getElementById('fixSelect').value;
+            if (!fixId) {
+                addLog('Please select a fix first', 'warning');
+                return;
+            }
+
+            addLog(`Executing fix: ${fixId}`, 'info');
+            document.getElementById('fixProgress').classList.remove('hidden');
+            
+            try {
+                const result = await ipcRenderer.invoke('execute-fix', fixId, {});
+                addLog('Fix execution completed', 'success');
+                displayFixResult(result);
+            } catch (error) {
+                addLog(`Fix execution failed: ${error.message}`, 'error');
+            } finally {
+                document.getElementById('fixProgress').classList.add('hidden');
+            }
+        }
+
+        // Display fix result
+        function displayFixResult(result) {
+            addLog(`Fix result: ${result.status}`, result.status === 'success' ? 'success' : 'error');
+        }
+
+        // Capture screen
+        async function captureScreen() {
+            addLog('Capturing screenshot...', 'info');
+            
+            try {
+                const screenshotData = await ipcRenderer.invoke('capture-screen');
+                displayScreenshot(screenshotData);
+                addLog('Screenshot captured', 'success');
+            } catch (error) {
+                addLog(`Screenshot capture failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Display screenshot
+        function displayScreenshot(base64Data) {
+            const container = document.getElementById('screenshotContainer');
+            const img = document.createElement('img');
+            img.src = `data:image/png;base64,${base64Data}`;
+            img.className = 'screenshot-preview';
+            container.innerHTML = '';
+            container.appendChild(img);
+        }
+
+        // Toggle periodic capture
+        async function togglePeriodicCapture() {
+            isPeriodicCapture = !isPeriodicCapture;
+            const btn = document.getElementById('periodicBtn');
+            
+            try {
+                await ipcRenderer.invoke('toggle-screen-capture', isPeriodicCapture);
+                
+                if (isPeriodicCapture) {
+                    btn.textContent = 'Stop Periodic Capture';
+                    addLog('Periodic screen capture started', 'info');
+                } else {
+                    btn.textContent = 'Start Periodic Capture';
+                    addLog('Periodic screen capture stopped', 'info');
+                }
+            } catch (error) {
+                addLog(`Failed to toggle periodic capture: ${error.message}`, 'error');
+            }
+        }
+
+        // Refresh system info
+        async function refreshSystemInfo() {
+            addLog('Refreshing system information...', 'info');
+            
+            try {
+                const systemInfo = await ipcRenderer.invoke('get-system-info');
+                displaySystemInfo(systemInfo);
+                addLog('System information updated', 'success');
+            } catch (error) {
+                addLog(`Failed to get system info: ${error.message}`, 'error');
+            }
+        }
+
+        // Display system info
+        function displaySystemInfo(info) {
+            const container = document.getElementById('systemInfo');
+            
+            container.innerHTML = `
+                <div class="grid">
+                    <div class="metric">
+                        <div class="metric-value">${info.os.name}</div>
+                        <div class="metric-label">OS</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">${info.os.version}</div>
+                        <div class="metric-label">Version</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">${info.hardware.memory}</div>
+                        <div class="metric-label">Memory</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">${info.hardware.cores}</div>
+                        <div class="metric-label">CPU Cores</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <p><strong>CPU:</strong> ${info.hardware.cpu}</p>
+                    <p><strong>Hostname:</strong> ${info.network.hostname}</p>
+                    <p><strong>Uptime:</strong> ${Math.round(info.uptime / 3600)} hours</p>
+                </div>
+            `;
+        }
+
+        // Listen for diagnosis results from main process
+        ipcRenderer.on('diagnosis-result', (event, result) => {
+            addLog('Diagnosis result received from hub', 'success');
+            displayDiagnosisResult(result);
+        });
+
+        // Listen for fix results from main process
+        ipcRenderer.on('fix-result', (event, result) => {
+            addLog('Fix result received from hub', 'success');
+            displayFixResult(result);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateConnectionStatus(false);
+            refreshSystemInfo();
+            
+            // Simulate connection status updates
+            setTimeout(() => {
+                updateConnectionStatus(true);
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

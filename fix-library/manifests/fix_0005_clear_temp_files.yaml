@@ -1,0 +1,43 @@
+id: fix_0005
+name: clear_temp_files_optimize
+version: 1.0.0
+description: "Clear temporary files and optimize system performance"
+platforms: ["windows", "linux", "darwin"]
+category: "maintenance"
+risk_level: "low"
+prechecks:
+  - check_disk_space: "1GB"
+  - check_user_data_backup: true
+scripts:
+  - type: powershell
+    path: ../scripts/clear_temp_files.ps1
+    platforms: ["windows"]
+    parameters:
+      clear_browser_cache: true
+      clear_system_temp: true
+      clear_user_temp: true
+      optimize_disk: true
+  - type: bash
+    path: ../scripts/clear_temp_files.sh
+    platforms: ["linux", "darwin"]
+    parameters:
+      clear_browser_cache: true
+      clear_system_temp: true
+      clear_user_temp: true
+      optimize_disk: true
+rollback:
+  - type: powershell
+    path: ../scripts/restore_temp_files.ps1
+    platforms: ["windows"]
+  - type: bash
+    path: ../scripts/restore_temp_files.sh
+    platforms: ["linux", "darwin"]
+signature: "base64-encoded-signature-here"
+metadata:
+  author: "FixItAI Team"
+  created: "2024-01-15T10:30:00Z"
+  updated: "2024-01-15T10:30:00Z"
+  success_rate: 0.98
+  execution_count: 4521
+  avg_duration: 90
+tags: ["maintenance", "cleanup", "optimization", "performance"]

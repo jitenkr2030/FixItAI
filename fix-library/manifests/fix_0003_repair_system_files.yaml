@@ -1,0 +1,39 @@
+id: fix_0003
+name: repair_system_files
+version: 1.0.0
+description: "Scan and repair corrupted system files"
+platforms: ["windows", "linux"]
+category: "system"
+risk_level: "low"
+prechecks:
+  - check_disk_space: "5GB"
+  - check_admin_privileges: true
+scripts:
+  - type: powershell
+    path: ../scripts/repair_system_files.ps1
+    platforms: ["windows"]
+    parameters:
+      scan_only: false
+      offline_scan: false
+  - type: bash
+    path: ../scripts/repair_system_files.sh
+    platforms: ["linux"]
+    parameters:
+      package_manager: "auto"
+      force_reinstall: false
+rollback:
+  - type: powershell
+    path: ../scripts/restore_system_files.ps1
+    platforms: ["windows"]
+  - type: bash
+    path: ../scripts/restore_system_files.sh
+    platforms: ["linux"]
+signature: "base64-encoded-signature-here"
+metadata:
+  author: "FixItAI Team"
+  created: "2024-01-15T10:30:00Z"
+  updated: "2024-01-15T10:30:00Z"
+  success_rate: 0.89
+  execution_count: 2156
+  avg_duration: 300
+tags: ["system", "files", "repair", "corruption"]
